@@ -42,19 +42,28 @@
       </div>
     </a>
 
-    <nav class="hidden md:flex items-center gap-10 font-semibold text-sm">
+    <nav class="hidden md:flex items-center gap-8 lg:gap-10 font-semibold text-sm">
       <a href="#inicio" class="hover:text-cyan-400 transition">Inicio</a>
       <a href="#servicios" class="hover:text-pink-400 transition">Servicios</a>
       <a href="#portfolio" class="hover:text-yellow-300 transition">Portfolio</a>
+      <a href="#trabaja" class="hover:text-cyan-400 transition lg:hidden">Trabaja</a>
     </nav>
 
-    <button
-      type="button"
-      data-open-contact
-      class="btn-main shrink-0 px-6 py-3 rounded-2xl font-black text-sm hover:scale-105 transition md:text-base md:px-8 md:py-3"
-    >
-      Contacto
-    </button>
+    <div class="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap justify-end">
+      <a
+        href="#trabaja"
+        class="hidden lg:inline-flex items-center justify-center rounded-2xl border border-white/15 px-4 py-2.5 font-bold text-xs sm:text-sm text-white/90 hover:bg-white/5 hover:border-white/25 transition"
+      >
+        Trabaja con nosotros
+      </a>
+      <button
+        type="button"
+        data-open-contact
+        class="btn-main px-4 py-2.5 sm:px-6 sm:py-3 rounded-2xl font-black text-xs sm:text-sm hover:scale-105 transition md:text-base md:px-8 md:py-3"
+      >
+        Contacto
+      </button>
+    </div>
 
   </div>
 
@@ -159,6 +168,115 @@
   </div>
 </div>
 
+<!-- MODAL CV / TRABAJÁ CON NOSOTROS -->
+<div
+  id="cv-modal"
+  class="hidden fixed inset-0 z-[100] items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="cv-modal-title"
+>
+  <div class="relative w-full max-w-lg rounded-[28px] border border-white/10 bg-zinc-950/95 p-8 shadow-2xl shadow-cyan-500/10 max-h-[90vh] overflow-y-auto">
+    <button
+      type="button"
+      data-close-cv
+      class="absolute right-5 top-5 rounded-xl border border-white/10 px-3 py-1 text-sm text-white/70 hover:bg-white/10 hover:text-white transition"
+      aria-label="Cerrar"
+    >
+      ✕
+    </button>
+
+    <h2 id="cv-modal-title" class="text-2xl font-black mb-2 pr-10">
+      Trabajá con nosotros
+    </h2>
+    <p class="text-white/55 text-sm mb-6">
+      Enviá tus datos y tu curriculum en PDF o Word (máx. 5 MB).
+    </p>
+
+    <div id="cv-form-message" class="hidden mb-4" role="status"></div>
+
+    <form id="cv-form" class="space-y-4" novalidate enctype="multipart/form-data">
+      <div>
+        <label for="cv-nombre" class="block text-xs font-bold uppercase tracking-wider text-white/50 mb-2">Nombre y apellido</label>
+        <input
+          type="text"
+          id="cv-nombre"
+          name="nombre"
+          required
+          maxlength="200"
+          autocomplete="name"
+          class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 outline-none focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/40"
+          placeholder="Tu nombre"
+        />
+      </div>
+      <div>
+        <label for="cv-email" class="block text-xs font-bold uppercase tracking-wider text-white/50 mb-2">Email</label>
+        <input
+          type="email"
+          id="cv-email"
+          name="email"
+          required
+          autocomplete="email"
+          class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 outline-none focus:border-pink-400/60 focus:ring-1 focus:ring-pink-400/40"
+          placeholder="tucorreo@ejemplo.com"
+        />
+      </div>
+      <div>
+        <label for="cv-telefono" class="block text-xs font-bold uppercase tracking-wider text-white/50 mb-2">Teléfono</label>
+        <input
+          type="tel"
+          id="cv-telefono"
+          name="telefono"
+          required
+          maxlength="40"
+          autocomplete="tel"
+          class="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 outline-none focus:border-yellow-300/60 focus:ring-1 focus:ring-yellow-300/40"
+          placeholder="Código área + número"
+        />
+      </div>
+      <div>
+        <label for="cv-mensaje" class="block text-xs font-bold uppercase tracking-wider text-white/50 mb-2">Mensaje <span class="font-normal text-white/35 normal-case tracking-normal">(opcional)</span></label>
+        <textarea
+          id="cv-mensaje"
+          name="mensaje"
+          maxlength="2000"
+          rows="3"
+          class="w-full resize-y rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/30 outline-none focus:border-cyan-400/60 focus:ring-1 focus:ring-cyan-400/40"
+          placeholder="Breve presentación o área de interés…"
+        ></textarea>
+      </div>
+      <div>
+        <label for="cv-file" class="block text-xs font-bold uppercase tracking-wider text-white/50 mb-2">Curriculum</label>
+        <input
+          type="file"
+          id="cv-file"
+          name="curriculum"
+          required
+          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          class="block w-full text-sm text-white/70 file:mr-4 file:rounded-xl file:border-0 file:bg-white/10 file:px-4 file:py-2 file:font-bold file:text-white hover:file:bg-white/15"
+        />
+      </div>
+
+      <div class="flex flex-wrap gap-3 pt-2">
+        <button
+          type="submit"
+          id="cv-submit"
+          class="btn-main flex-1 min-w-[140px] px-6 py-3 rounded-2xl font-black hover:scale-[1.02] transition disabled:opacity-50 disabled:pointer-events-none"
+        >
+          Enviar
+        </button>
+        <button
+          type="button"
+          data-close-cv
+          class="px-6 py-3 rounded-2xl border border-white/15 font-bold hover:bg-white/5 transition"
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- HERO -->
 <section id="inicio" class="relative min-h-screen flex items-center hero-grid overflow-hidden pt-24">
 
@@ -187,13 +305,12 @@
 
         <h1 class="text-6xl md:text-8xl font-black leading-[0.95] mb-8">
 
-          HACEMOS
+          QUE NECESITAS
           <span class="gradient">
-            DISEÑOS
+            IMPRIMIR
           </span>
 
-          QUE
-          VENDEN.
+          HOY?
 
         </h1>
 
@@ -252,7 +369,7 @@
         <div class="absolute bottom-0 left-0 w-[300px] h-[300px] rounded-full bg-cyan-400/30 blur-[120px]"></div>
 
         <!-- main mockup -->
-        <div class="relative mockup-shadow">
+        <div class="relative">
 
           <div class="absolute -top-5 -left-5 bg-yellow-300 text-black font-black px-6 py-3 rounded-2xl rotate-[-8deg] z-20">
             FULL COLOR
@@ -415,6 +532,60 @@
       desde el primer segundo.
 
     </p>
+
+  </div>
+
+</section>
+
+<!-- TRABAJA CON NOSOTROS -->
+<section id="trabaja" class="py-24 lg:py-32 relative border-t border-white/5">
+
+  <div class="max-w-7xl mx-auto px-6">
+
+    <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+
+      <div class="order-2 lg:order-1">
+        <p class="uppercase tracking-[5px] text-pink-400 font-bold mb-4">
+          Sumate al equipo
+        </p>
+        <h2 class="text-4xl md:text-5xl font-black leading-tight mb-6">
+          CRECEMOS CON GENTE QUE AMA EL
+          <span class="gradient"> DETALLE </span>
+          Y EL COLOR.
+        </h2>
+        <p class="text-white/60 text-lg leading-relaxed mb-4">
+          Estamos armando un equipo creativo y operativo para llevar sublimación,
+          diseño y producción al próximo nivel. Buscamos personas proactivas,
+          con ganas de aprender y trabajar en un ambiente dinámico en Don Torcuato.
+        </p>
+        <p class="text-white/50 leading-relaxed mb-8">
+          Si tenés experiencia en diseño gráfico, operación de plotters o atención al público,
+          o simplemente querés sumarte a una marca en expansión, mandanos tu perfil.
+        </p>
+        <button
+          type="button"
+          data-open-cv
+          class="btn-main px-10 py-4 rounded-2xl font-black text-base hover:scale-105 transition"
+        >
+          Escribinos
+        </button>
+      </div>
+
+      <div class="order-1 lg:order-2">
+        <div class="card rounded-[36px] overflow-hidden p-4 lg:p-5 border border-white/10">
+          <img
+            src="images/trabaja.jpg"
+            alt="Equipo creativo trabajando"
+            width="1200"
+            height="800"
+            class="rounded-[28px] w-full h-[280px] sm:h-[360px] lg:h-[420px] object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      </div>
+
+    </div>
 
   </div>
 

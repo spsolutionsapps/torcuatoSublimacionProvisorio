@@ -1,56 +1,80 @@
 (function () {
-  const modal = document.getElementById("contact-modal");
-  if (!modal) return;
-
-  const openers = document.querySelectorAll("[data-open-contact]");
-  const closers = document.querySelectorAll("[data-close-contact]");
-  const form = document.getElementById("contact-form");
-  const formMessage = document.getElementById("contact-form-message");
-  const submitBtn = document.getElementById("contact-submit");
-
-  function openModal() {
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
-    document.body.classList.add("overflow-hidden");
-    const first = form?.querySelector("input, textarea");
-    first?.focus();
-  }
-
-  function closeModal() {
-    modal.classList.add("hidden");
-    modal.classList.remove("flex");
-    document.body.classList.remove("overflow-hidden");
-    if (formMessage) {
-      formMessage.classList.add("hidden");
-      formMessage.textContent = "";
+  function refreshBodyLock() {
+    const c = document.getElementById("contact-modal");
+    const v = document.getElementById("cv-modal");
+    const contactOpen = c?.classList.contains("flex");
+    const cvOpen = v?.classList.contains("flex");
+    if (contactOpen || cvOpen) {
+      document.body.classList.add("overflow-hidden");
+    } else {
+      document.body.classList.remove("overflow-hidden");
     }
   }
 
-  openers.forEach((el) => el.addEventListener("click", openModal));
-  closers.forEach((el) => el.addEventListener("click", closeModal));
+  function closeModal(modal, extras) {
+    if (!modal) return;
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+    if (extras?.clearMessage && extras.msgEl) {
+      extras.msgEl.classList.add("hidden");
+      extras.msgEl.textContent = "";
+    }
+    refreshBodyLock();
+  }
 
-  modal.addEventListener("click", (e) => {
-    if (e.target === modal) closeModal();
+  function openModalExclusive(openModalEl, closeOthers) {
+    closeOthers.forEach(({ modal, extras }) => closeModal(modal, extras));
+    if (!openModalEl) return;
+    openModalEl.classList.remove("hidden");
+    openModalEl.classList.add("flex");
+    refreshBodyLock();
+  }
+
+  /* ——— Contacto ——— */
+  const contactModal = document.getElementById("contact-modal");
+  const cvModal = document.getElementById("cv-modal");
+
+  const contactForm = document.getElementById("contact-form");
+  const contactMsg = document.getElementById("contact-form-message");
+  const contactSubmit = document.getElementById("contact-submit");
+
+  function openContact() {
+    openModalExclusive(contactModal, [
+      { modal: cvModal, extras: { clearMessage: true, msgEl: document.getElementById("cv-form-message") } },
+    ]);
+    const first = contactForm?.querySelector("input, textarea");
+    first?.focus();
+  }
+
+  function closeContact() {
+    closeModal(contactModal, { clearMessage: true, msgEl: contactMsg });
+  }
+
+  document.querySelectorAll("[data-open-contact]").forEach((el) => {
+    el.addEventListener("click", openContact);
+  });
+  document.querySelectorAll("[data-close-contact]").forEach((el) => {
+    el.addEventListener("click", closeContact);
   });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("flex")) closeModal();
+  contactModal?.addEventListener("click", (e) => {
+    if (e.target === contactModal) closeContact();
   });
 
-  form?.addEventListener("submit", async (e) => {
+  contactForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!submitBtn || !formMessage) return;
+    if (!contactSubmit || !contactMsg) return;
 
-    formMessage.classList.add("hidden");
-    submitBtn.disabled = true;
-    const prevText = submitBtn.textContent;
-    submitBtn.textContent = "Enviando…";
+    contactMsg.classList.add("hidden");
+    contactSubmit.disabled = true;
+    const prevText = contactSubmit.textContent;
+    contactSubmit.textContent = "Enviando…";
 
     const payload = {
-      nombre: form.nombre.value.trim(),
-      email: form.email.value.trim(),
-      telefono: form.telefono.value.trim(),
-      consulta: form.consulta.value.trim(),
+      nombre: contactForm.nombre.value.trim(),
+      email: contactForm.email.value.trim(),
+      telefono: contactForm.telefono.value.trim(),
+      consulta: contactForm.consulta.value.trim(),
     };
 
     try {
@@ -61,26 +85,101 @@
       });
       const data = await res.json().catch(() => ({}));
 
-      formMessage.classList.remove("hidden");
+      contactMsg.classList.remove("hidden");
       if (data.ok) {
-        formMessage.className =
+        contactMsg.className =
           "rounded-xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-200";
-        formMessage.textContent = data.message || "¡Listo! Te respondemos pronto.";
-        form.reset();
+        contactMsg.textContent = data.message || "¡Listo! Te respondemos pronto.";
+        contactForm.reset();
       } else {
-        formMessage.className =
+        contactMsg.className =
           "rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200";
-        formMessage.textContent =
+        contactMsg.textContent =
           data.message || "No se pudo enviar. Probá de nuevo en unos minutos.";
       }
     } catch {
-      formMessage.classList.remove("hidden");
-      formMessage.className =
+      contactMsg.classList.remove("hidden");
+      contactMsg.className =
         "rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200";
-      formMessage.textContent = "Error de conexión. Revisá tu red e intentá de nuevo.";
+      contactMsg.textContent = "Error de conexión. Revisá tu red e intentá de nuevo.";
     } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = prevText;
+      contactSubmit.disabled = false;
+      contactSubmit.textContent = prevText;
     }
+  });
+
+  /* ——— CV / Trabaja ——— */
+  const cvForm = document.getElementById("cv-form");
+  const cvMsg = document.getElementById("cv-form-message");
+  const cvSubmit = document.getElementById("cv-submit");
+
+  function openCv() {
+    openModalExclusive(cvModal, [
+      { modal: contactModal, extras: { clearMessage: true, msgEl: contactMsg } },
+    ]);
+    const first = cvForm?.querySelector("input, textarea");
+    first?.focus();
+  }
+
+  function closeCv() {
+    closeModal(cvModal, { clearMessage: true, msgEl: cvMsg });
+  }
+
+  document.querySelectorAll("[data-open-cv]").forEach((el) => {
+    el.addEventListener("click", openCv);
+  });
+  document.querySelectorAll("[data-close-cv]").forEach((el) => {
+    el.addEventListener("click", closeCv);
+  });
+
+  cvModal?.addEventListener("click", (e) => {
+    if (e.target === cvModal) closeCv();
+  });
+
+  cvForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!cvSubmit || !cvMsg) return;
+
+    cvMsg.classList.add("hidden");
+    cvSubmit.disabled = true;
+    const prevText = cvSubmit.textContent;
+    cvSubmit.textContent = "Enviando…";
+
+    const fd = new FormData(cvForm);
+
+    try {
+      const res = await fetch("php/send-cv.php", {
+        method: "POST",
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+
+      cvMsg.classList.remove("hidden");
+      if (data.ok) {
+        cvMsg.className =
+          "rounded-xl border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-200";
+        cvMsg.textContent = data.message || "¡Recibimos tu curriculum!";
+        cvForm.reset();
+      } else {
+        cvMsg.className =
+          "rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200";
+        cvMsg.textContent =
+          data.message || "No se pudo enviar. Revisá el archivo e intentá de nuevo.";
+      }
+    } catch {
+      cvMsg.classList.remove("hidden");
+      cvMsg.className =
+        "rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200";
+      cvMsg.textContent = "Error de conexión. Revisá tu red e intentá de nuevo.";
+    } finally {
+      cvSubmit.disabled = false;
+      cvSubmit.textContent = prevText;
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    if (cvModal?.classList.contains("flex")) closeCv();
+    else if (contactModal?.classList.contains("flex")) closeContact();
   });
 })();

@@ -1,1 +1,10 @@
 node_modules/
+
+php/config.local.php
+php/install.lock
+php/data/*.sqlite
+php/data/*.sqlite-journal
+
+uploads/cvs/*
+!uploads/cvs/.gitkeep
+!uploads/cvs/.htaccess

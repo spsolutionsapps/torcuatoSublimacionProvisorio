@@ -1,0 +1,4 @@
+# Bloquear ejecución de PHP en uploads (Apache)
+<FilesMatch "\.(php|phtml|php5)$">
+  Require all denied
+</FilesMatch>

@@ -10,6 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+/** @var array<string, mixed> $config */
+$config = require __DIR__ . '/config.php';
+require_once __DIR__ . '/inc/submissions.php';
+
 $raw = file_get_contents('php://input');
 $input = json_decode($raw !== false && $raw !== '' ? $raw : '[]', true);
 
@@ -48,7 +52,15 @@ if ($consulta === '' || $len($consulta) > 5000) {
     exit;
 }
 
-$to = 'sebaspado@gmail.com';
+try {
+    submission_insert_contact($nombre, $email, $telefono, $consulta);
+} catch (Throwable $e) {
+    http_response_code(500);
+    echo json_encode(['ok' => false, 'message' => 'No se pudo guardar el mensaje. Probá más tarde.']);
+    exit;
+}
+
+$to = (string) ($config['mail_to'] ?? 'sebaspado@gmail.com');
 $subject = 'Consulta web — Torcuato Sublimación';
 
 $safeNombre = preg_replace('/[\r\n]+/', ' ', $nombre);
@@ -77,13 +89,12 @@ $headers = [
 
 $sent = @mail($to, $subjectEncoded, $body, implode("\r\n", $headers));
 
-if (!$sent) {
-    http_response_code(500);
-    echo json_encode([
-        'ok' => false,
-        'message' => 'El servidor no pudo enviar el correo. Si estás en tu PC, configurá SMTP o probá en el hosting.',
-    ]);
+if ($sent) {
+    echo json_encode(['ok' => true, 'message' => '¡Enviado! Te respondemos pronto.']);
     exit;
 }
 
-echo json_encode(['ok' => true, 'message' => '¡Enviado! Te respondemos pronto.']);
+echo json_encode([
+    'ok' => true,
+    'message' => 'Tu mensaje quedó registrado. El servidor no pudo enviar el correo automático; igual lo veremos en el panel.',
+]);
